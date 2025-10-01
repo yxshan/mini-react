@@ -1,0 +1,27 @@
+{
+  "compileOnSave": true,
+  "include": ["./packages/**/*"],
+  "compilerOptions": {
+    "target": "esnext", // 指定编译后的 JavaScript 版本，这里是 "最新的 ECMAScript"（比如浏览器最新支持的特性不会被降级）。
+    "useDefineForClassFields": true, // 按照 ECMAScript 标准的方式生成类字段（用 defineProperty），而不是旧的赋值语法。
+    "module": "esnext", // 生成的模块类型是 ES 模块（import/export），不会转成 CommonJS。
+    "lib": ["ESNext", "DOM"], // 编译时引入的类型声明库，支持最新的 JS 特性和浏览器 DOM API。
+    "moduleResolution": "node", // 按 Node.js 规则去解析模块（支持 node_modules、index.js、package.json main/module 字段）。
+    "strict": true, // 开启所有严格模式检查（相当于开启一系列严格选项）。
+    "sourceMap": true, // 生成 `.map` 文件，方便调试（可以在浏览器/IDE 里对应到 TS 源码）。
+    "resolveJsonModule": true, // 允许 `import data from './data.json'`，并且会有 JSON 类型提示。
+    "isolatedModules": true, // 每个文件都当成独立模块（适合配合 Babel / SWC 之类的转译工具）。
+    "esModuleInterop": true, // 允许默认导入 CommonJS 模块（比如 `import fs from 'fs'` 而不是 `import * as fs from 'fs'`）。
+    "noEmit": true, // 不生成编译后的 JS 文件（只做类型检查，不输出）。
+    "noUnusedLocals": true, // 有未使用的局部变量时报错。
+    "noUnusedParameters": true, // 有未使用的函数参数时报错。
+    "noImplicitReturns": true, // 函数必须在所有路径都有返回值，否则报错。
+    "skipLibCheck": true, // 跳过 `.d.ts` 库文件的类型检查（加快编译速度，减少第三方库报错）。
+    "baseUrl": "./packages", // 模块解析的基础路径，比如 `import "utils"` 会从 `./packages/utils` 开始找。
+    "paths": {
+      "hostConfig": ["./react-dom/src/hostConfig.ts"]
+    },
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  }
+}
