@@ -1,4 +1,4 @@
-import { FiberNode } from 'react-reconciler/src/fiber';
+import { FiberNode } from 'react-reconciler/src/fiber/fiber';
 import { REACT_MEMO_TYPE } from 'shared/ReactSymbols';
 import { Props } from 'shared/ReactTypes';
 

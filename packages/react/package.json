@@ -2,7 +2,9 @@
   "name": "react",
   "version": "1.0.0",
   "description": "react公共方法",
+  "main": "index.ts",
   "module": "index.ts",
+  "types": "index.ts",
   "dependencies": {
     "shared": "workspace: *"
   },

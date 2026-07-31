@@ -1,0 +1,20 @@
+{
+  "name": "react-test-renderer",
+  "version": "1.0.0",
+  "description": "In-memory host for testing react-reconciler",
+  "main": "index.ts",
+  "module": "index.ts",
+  "types": "index.ts",
+  "dependencies": {
+    "react": "workspace: *",
+    "react-reconciler": "workspace: *",
+    "shared": "workspace: *"
+  },
+  "peerDependencies": {
+    "react": "workspace: *"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.15.1"
+}

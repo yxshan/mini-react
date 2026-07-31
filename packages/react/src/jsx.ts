@@ -92,6 +92,8 @@ export const jsx = (type: ElementType, config: any, maybeKey: any) => {
   return ReactElement(type, key, ref, props);
 };
 
+export const jsxs = jsx;
+
 export const jsxDEV = jsx;
 
 export const Fragment = REACT_FRAGMENT_TYPE;

@@ -1,6 +1,7 @@
 import { getBaseRollupPlugins, getPackageJSON, resolvePkgPath } from './utils';
 import generatePackageJSON from 'rollup-plugin-generate-package-json';
 import alias from '@rollup/plugin-alias';
+import path from 'path';
 
 const { name, module, peerDependencies } = getPackageJSON('react-dom');
 // react-dom包的路径
@@ -41,7 +42,7 @@ export default [
       ...getBaseRollupPlugins(),
       alias({
         entries: {
-          hostConfig: `${pkgPath}/src/hostConfig.ts`,
+          hostConfig: path.resolve(resolvePkgPath('react-reconciler'), './src/hostConfig.ts'),
         },
       }),
       generatePackageJSON({

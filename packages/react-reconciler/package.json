@@ -2,8 +2,11 @@
   "name": "react-reconciler",
   "version": "1.0.0",
   "description": "React协调器",
+  "main": "index.ts",
   "module": "index.ts",
+  "types": "index.ts",
   "dependencies": {
+    "react": "workspace: *",
     "shared": "workspace: *"
   },
   "keywords": [],

@@ -1,307 +1,313 @@
 import {
-  useState,
-  useEffect,
-  useTransition,
-  useRef,
   createContext,
-  useContext,
+  memo,
   Suspense,
   use,
-  memo,
   useCallback,
+  useContext,
+  useEffect,
   useMemo,
+  useRef,
+  useState,
+  useTransition,
 } from 'react';
 import { createRoot } from 'react-dom/client';
 
-const jsx = <span>mini-react</span>;
-
-const ctxA = createContext('default A');
-const ctxB = createContext('default B');
+const ctxA = createContext('A0');
+const ctxB = createContext('B0');
 
 function App() {
-  const [num, setNum] = useState(4);
-  const [tab, setTab] = useState('home');
-  const [show, setShow] = useState(false);
+  return (
+    <div className='app'>
+      <header className='topbar'>
+        <div>
+          <span className='brand'>mini-react</span>
+          <h1>交互演示台</h1>
+        </div>
+        <div className='topbar-meta'>
+          <StatusBadge label='fiber' tone='green' />
+          <StatusBadge label='hooks' tone='blue' />
+          <StatusBadge label='suspense' tone='amber' />
+          <StatusBadge label='events' tone='rose' />
+        </div>
+      </header>
+      <main className='grid'>
+        <StatePanel />
+        <ContextPanel />
+        <MemoPanel />
+        <RefPanel />
+        <EventsPanel />
+        <ReconcilerPanel />
+        <SuspensePanel />
+        <TransitionPanel />
+      </main>
+    </div>
+  );
+}
+
+function StatusBadge({ label, tone }: { label: string; tone: string }) {
+  return <span className={`badge badge-${tone}`}>{label}</span>;
+}
+
+function Panel({ title, tone, children }: { title: string; tone: string; children: any }) {
+  return (
+    <section className={`panel panel-${tone}`}>
+      <h2>
+        <span className='dot' />
+        {title}
+      </h2>
+      <div className='panel-body'>{children}</div>
+    </section>
+  );
+}
+
+function StatePanel() {
+  const [count, setCount] = useState(0);
+  const [log, setLog] = useState<string[]>([]);
 
   useEffect(() => {
-    console.log('app mount');
-  }, []);
-
-  useEffect(() => {
-    console.log('num change create', num);
-
-    return () => console.log('num change destroy', num);
-  }, [num]);
-
-  useEffect(() => {
-    // 1 秒后触发挂起 → fallback
-    setTimeout(() => setShow(true), 1000);
-  }, []);
-
-  // const arr =
-  //   num % 2 === 0
-  //     ? [<li key='1'>1</li>, <li key='2'>2</li>, <li key='3'>3</li>]
-  //     : [<li key='3'>3</li>, <li key='2'>2</li>, <li key='1'>1</li>];
+    setLog((prev) => [...prev.slice(-5), `effect #${count}`]);
+    return () => {
+      setLog((prev) => [...prev.slice(-5), `cleanup #${count}`]);
+    };
+  }, [count]);
 
   return (
-    // <div
-    //   onClick={() => {
-    //     setNum((prev) => prev + 1);
-    //     setNum((prev) => prev + 2);
-    //     setNum((prev) => prev + 3);
-    //   }}
-    // >
-    //   <div>
-    //     <ul>
-    //       <li>4</li>
-    //       <li>5</li>
-    //       <>{arr}</>
-    //     </ul>
-    //   </div>
-    //   <>{num}</>
-    //   <>{num === 4 ? <Child /> : <div>noop</div>}</>
-    // </div>
-
-    <div>
-      <>
-        <b>useContext</b>
-        <ctxA.Provider value={'A0'}>
-          <ctxB.Provider value={'B0'}>
-            <ctxA.Provider value={'A1'}>
-              <ContextCpn />
-            </ctxA.Provider>
-          </ctxB.Provider>
-          <ContextCpn />
-        </ctxA.Provider>
-      </>
-      <hr />
-      {/* <>
-        <b>Suspense</b>
-        <Suspense fallback={<div>loading...</div>}>
-          {show ? <SuspenseCpn id={0} timeout={1000} /> : <div>主内容先出现</div>}
-        </Suspense>
-      </>
-      <hr /> */}
-      <>
-        <TabButton key='home' isActive={tab === 'home'} action={() => setTab('home')}>
-          首页
-        </TabButton>
-        <TabButton key='blog' isActive={tab === 'blog'} action={() => setTab('blog')}>
-          博客 (slow)
-        </TabButton>
-        <TabButton key='about' isActive={tab === 'about'} action={() => setTab('about')}>
-          关于
-        </TabButton>
-        <TabButton key='memo' isActive={tab === 'memo'} action={() => setTab('memo')}>
-          memo函数
-        </TabButton>
-        <TabButton
-          key='useCallback'
-          isActive={tab === 'useCallback'}
-          action={() => setTab('useCallback')}
+    <Panel title='state + effect' tone='green'>
+      <div className='counter'>{count}</div>
+      <div className='controls'>
+        <button onClick={() => setCount((c) => c + 1)}>+1</button>
+        <button onClick={() => setCount((c) => c + 2)}>+2</button>
+        <button
+          onClick={() => {
+            setCount((c) => c + 1);
+            setCount((c) => c + 2);
+          }}
         >
-          useCallback函数
-        </TabButton>
-        <TabButton key='useMemo' isActive={tab === 'useMemo'} action={() => setTab('useMemo')}>
-          useMemo函数
-        </TabButton>
-
-        {tab === 'home' && (
-          <div>
-            <ul onClick={() => setNum(10)}>
-              {new Array(num).fill(0).map((_, i) => {
-                return <li key={i}>{i}</li>;
-              })}
-            </ul>
-          </div>
-        )}
-        {tab === 'blog' && (
-          <div>
-            <ul className='items'>
-              {new Array(50).fill(0).map((_, index) => {
-                return <SlowPost key={index} index={index} />;
-              })}
-            </ul>
-          </div>
-        )}
-        {tab === 'about' && <Child />}
-        {tab === 'memo' && <MemoCpn />}
-        {tab === 'useCallback' && <UsecallbackCpn />}
-        {tab === 'useMemo' && <UseMemoCpn />}
-      </>
-    </div>
+          +3
+        </button>
+        <button onClick={() => setCount(0)}>reset</button>
+      </div>
+      <div className='log'>
+        {log.map((line, i) => (
+          <span key={i}>{line}</span>
+        ))}
+      </div>
+    </Panel>
   );
 }
 
-function TabButton({
-  action,
-  children,
-  isActive,
-}: {
-  action: () => void;
-  children: any;
-  isActive: boolean;
-}) {
-  const [isPending, startTransition] = useTransition();
-  if (isActive) {
-    return <b>{children}</b>;
-  }
-  if (isPending) {
-    return <b className='pending'>{children}</b>;
-  }
-  return (
-    <button
-      onClick={() => {
-        startTransition(async () => {
-          await action();
-        });
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
-function SlowPost({ index }: { index: number }) {
-  const startTime = performance.now();
-  while (performance.now() - startTime < 1) {
-    // 每个 item 都等待 1 毫秒以模拟极慢的代码。
-  }
-
-  return <li className='item'>Post #{index + 1}</li>;
-}
-
-function Child() {
-  const [isDel, setIsDel] = useState(false);
-  const divRef = useRef(null);
-
-  console.warn('render divRef:', divRef.current);
-
-  useEffect(() => {
-    console.log('child mount');
-    console.log('isDel:', isDel);
-    console.warn('useEffect divRef', divRef.current);
-
-    return () => console.log('child unmount');
-  }, []);
+function ContextPanel() {
+  const [a, setA] = useState('A0');
+  const [b, setB] = useState('B0');
 
   return (
-    <div ref={divRef} onClick={() => setIsDel(true)}>
-      <span>click me:counter or not</span>
-      {isDel ? <div>nothing</div> : <Counter />}
-    </div>
+    <Panel title='context' tone='blue'>
+      <div className='controls'>
+        <button onClick={() => setA((v) => (v === 'A0' ? 'A1' : 'A0'))}>切换 A</button>
+        <button onClick={() => setB((v) => (v === 'B0' ? 'B1' : 'B0'))}>切换 B</button>
+      </div>
+      <ctxA.Provider value={a}>
+        <ctxB.Provider value={b}>
+          <ContextRead />
+        </ctxB.Provider>
+      </ctxA.Provider>
+    </Panel>
   );
 }
 
-function Counter() {
-  const ref = useRef(0);
-
-  function handleClick() {
-    ref.current = ref.current + 1;
-    alert('You clicked ' + ref.current + ' times!');
-  }
-
-  return (
-    <button ref={(dom) => console.warn('dom is', dom)} onClick={handleClick}>
-      点击！
-    </button>
-  );
-}
-
-const MemoCpn = memo(function ({ onClick }) {
-  console.warn('[MemoCpn] render');
-
-  return (
-    <div>{onClick ? <div onClick={() => onClick()}>UsecallbackCpn</div> : <div>memo</div>}</div>
-  );
-});
-
-function UsecallbackCpn() {
-  const [num, update] = useState(0);
-  console.warn('[UsecallbackCpn] render', num);
-
-  const addOne = useCallback(() => update((num) => num + 1), []);
-
-  return (
-    <div>
-      <MemoCpn onClick={addOne} />
-      {num}
-    </div>
-  );
-}
-
-function UseMemoCpn() {
-  const [num, update] = useState(0);
-  console.warn('[UseMemoCpn] render');
-
-  const Cpn = useMemo(() => <ExpressiveCpn />, []);
-
-  return (
-    <div onClick={() => update(num + 1)}>
-      <p>{num}</p>
-      {Cpn}
-    </div>
-  );
-}
-
-function ExpressiveCpn() {
-  console.warn('[ExpressiveCpn] render');
-
-  return <div>ExpressiveCpn</div>;
-}
-
-function ContextCpn() {
+function ContextRead() {
   const a = useContext(ctxA);
   const b = useContext(ctxB);
 
   return (
-    <div>
-      A:{a},B:{b}
+    <div className='status-line'>
+      <span>A: {a}</span>
+      <span>B: {b}</span>
     </div>
   );
 }
 
-const delay = (t: number) =>
-  new Promise((r) => {
-    setTimeout(r, t);
-  });
-
-const cachePool: any[] = [];
-
-function fetchData(id: number, timeout: number) {
-  const cache = cachePool[id];
-  if (cache) {
-    return cache;
-  }
-  return (cachePool[id] = delay(timeout).then(() => {
-    return { data: Math.random() * 1000 };
-  }));
-}
-
-function SuspenseCpn({ id, timeout }: { id: number; timeout: number }) {
-  const [num, updateNum] = useState(0);
-
-  const { data } = use(fetchData(id, timeout));
-
-  if (num !== 0 && num % 5 === 0) {
-    cachePool[id] = null;
-  }
-
-  useEffect(() => {
-    console.log('effect create');
-    return () => console.log('effect destroy');
-  }, []);
+const MemoBox = memo(function MemoBox({ label, onClick }: { label: string; onClick: () => void }) {
+  const renders = useRef(0);
+  renders.current += 1;
 
   return (
-    <ul onClick={() => updateNum(num + 1)}>
-      <li>ID: {id}</li>
-      <li>随机数: {data}</li>
-      <li>状态: {num}</li>
-    </ul>
+    <div className='memo-box'>
+      <div>{label}</div>
+      <button onClick={onClick}>+</button>
+      <span>renders {renders.current}</span>
+    </div>
+  );
+});
+
+function MemoPanel() {
+  const [count, setCount] = useState(0);
+  const [other, setOther] = useState(0);
+  const increment = useCallback(() => setCount((c) => c + 1), []);
+  const doubled = useMemo(() => count * 2, [count]);
+
+  return (
+    <Panel title='memo / useCallback / useMemo' tone='amber'>
+      <div className='status-line'>
+        <span>parent {count}</span>
+        <span>doubled {doubled}</span>
+      </div>
+      <MemoBox label='stable props' onClick={increment} />
+      <button onClick={() => setOther((v) => v + 1)}>parent only {other}</button>
+    </Panel>
+  );
+}
+
+function RefPanel() {
+  const ref = useRef(0);
+  const [version, setVersion] = useState(0);
+  const [attrs, setAttrs] = useState({ disabled: false, mode: 'idle' });
+
+  return (
+    <Panel title='ref + dom props' tone='rose'>
+      <div className='status-line'>
+        <span>ref.current {ref.current}</span>
+        <span>version {version}</span>
+      </div>
+      <div className='controls'>
+        <button
+          onClick={() => {
+            ref.current += 1;
+            setVersion((v) => v + 1);
+          }}
+        >
+          bump ref
+        </button>
+        <button
+          onClick={() =>
+            setAttrs((prev) => ({
+              disabled: !prev.disabled,
+              mode: prev.disabled ? 'idle' : 'active',
+            }))
+          }
+        >
+          toggle props
+        </button>
+      </div>
+      <button
+        className={`dom-target ${attrs.mode}`}
+        data-mode={attrs.mode}
+        disabled={attrs.disabled}
+        style={{ transform: `scale(${1 + version * 0.02})` }}
+      >
+        target
+      </button>
+      <div className='status-line'>
+        <span>disabled {String(attrs.disabled)}</span>
+        <span>data-mode {attrs.mode}</span>
+      </div>
+      <div className='html-demo' dangerouslySetInnerHTML={{ __html: '<b>innerHTML</b>' }} />
+    </Panel>
+  );
+}
+
+function EventsPanel() {
+  const [events, setEvents] = useState<string[]>([]);
+  const [stop, setStop] = useState(false);
+  const log = (name: string) => setEvents((prev) => [...prev.slice(-5), name]);
+
+  return (
+    <Panel title='synthetic events' tone='violet'>
+      <button onClick={() => setStop((v) => !v)}>stop {stop ? 'on' : 'off'}</button>
+      <div
+        className='event-outer'
+        onClickCapture={() => log('outer capture')}
+        onClick={() => log('outer bubble')}
+      >
+        <div
+          className='event-inner'
+          onClickCapture={() => log('inner capture')}
+          onClick={(e) => {
+            if (stop) {
+              e.stopPropagation();
+            }
+            log('inner bubble');
+          }}
+        >
+          inner
+        </div>
+      </div>
+      <div className='log'>
+        {events.map((name, i) => (
+          <span key={i}>{name}</span>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+function ReconcilerPanel() {
+  const [items, setItems] = useState(['1', '2', '3', '4']);
+
+  return (
+    <Panel title='keyed reconciliation' tone='cyan'>
+      <div className='controls'>
+        <button onClick={() => setItems((prev) => [...prev].sort(() => Math.random() - 0.5))}>
+          shuffle
+        </button>
+        <button onClick={() => setItems((prev) => [...prev, String(prev.length + 1)])}>add</button>
+        <button onClick={() => setItems((prev) => prev.slice(0, -1))}>remove</button>
+      </div>
+      <ul className='keyed-list'>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+function SuspensePanel() {
+  const [request, setRequest] = useState<Promise<string> | null>(null);
+
+  return (
+    <Panel title='suspense + use' tone='lime'>
+      <button
+        onClick={() =>
+          setRequest(
+            new Promise((resolve) => {
+              setTimeout(() => resolve(`resolved ${Date.now() % 10000}`), 900);
+            }),
+          )
+        }
+      >
+        request
+      </button>
+      {request === null ? (
+        <div className='empty'>no request</div>
+      ) : (
+        <Suspense fallback={<div className='loading'>loading...</div>}>
+          <AsyncResult promise={request} />
+        </Suspense>
+      )}
+    </Panel>
+  );
+}
+
+function AsyncResult({ promise }: { promise: Promise<string> }) {
+  const value = use(promise);
+  return <div className='result'>{value}</div>;
+}
+
+function TransitionPanel() {
+  const [count, setCount] = useState(0);
+  const [isPending, start] = useTransition();
+
+  return (
+    <Panel title='useTransition' tone='slate'>
+      <button onClick={() => start(() => setCount((c) => c + 1))}>transition +1</button>
+      <div className='status-line'>
+        <span>{isPending ? 'pending' : 'idle'}</span>
+        <span>count {count}</span>
+      </div>
+    </Panel>
   );
 }
 
 createRoot(document.getElementById('root') as HTMLElement).render(<App />);
-
-console.log(<App />);
-console.log(jsx);

@@ -1,1 +1,1 @@
-export * from './src/root';
+export * from './src/render/root';

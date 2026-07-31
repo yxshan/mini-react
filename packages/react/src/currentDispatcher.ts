@@ -1,4 +1,4 @@
-import { HookDeps } from 'react-reconciler/src/fiberHooks';
+import { HookDeps } from 'react-reconciler/src/hooks/fiberHooks';
 import { Action, ReactContext, Usable } from 'shared/ReactTypes';
 
 export interface Dispatcher {

@@ -25,7 +25,7 @@ export default defineConfig({
       },
       {
         find: 'hostConfig',
-        replacement: path.resolve(resolvePkgPath('react-dom'), './src/hostConfig.ts'),
+        replacement: path.resolve(resolvePkgPath('react-reconciler'), './src/hostConfig.ts'),
       },
     ],
   },

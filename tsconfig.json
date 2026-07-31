@@ -19,7 +19,7 @@
     "skipLibCheck": true, // 跳过 `.d.ts` 库文件的类型检查（加快编译速度，减少第三方库报错）。
     "baseUrl": "./packages", // 模块解析的基础路径，比如 `import "utils"` 会从 `./packages/utils` 开始找。
     "paths": {
-      "hostConfig": ["./react-dom/src/hostConfig.ts"]
+      "hostConfig": ["./react-reconciler/src/hostConfig.ts"]
     },
     "jsx": "react-jsx",
     "jsxImportSource": "react"

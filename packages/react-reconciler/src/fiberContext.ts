@@ -1,8 +1,8 @@
 import { ReactContext } from 'shared/ReactTypes';
-import { FiberNode } from './fiber';
-import { includeSomeLanes, isSubsetOfLanes, Lane, mergeLanes, NoLanes } from './fiberLanes';
-import { markWipReceivedUpdate } from './beginWork';
-import { ContextProvider } from './workTags';
+import { FiberNode } from './fiber/fiber';
+import { includeSomeLanes, isSubsetOfLanes, Lane, mergeLanes, NoLanes } from './fiber/fiberLanes';
+import { markWipReceivedUpdate } from './reconciler/renderState';
+import { ContextProvider } from './fiber/workTags';
 
 let lastContextDep: ContextItem<any> | null = null;
 
